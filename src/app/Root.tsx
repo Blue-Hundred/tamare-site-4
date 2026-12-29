@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef } from 'react'
 import { Outlet, Link, useLocation } from 'react-router'
 import { motion, AnimatePresence, useMotionValue, useSpring } from 'framer-motion'
 import NavBar from '../components/NavBar'
-import CaseStudyLock from '../components/CaseStudyLock'
 import svgPaths from '../imports/Databases/svg-4toy70dlwj'
 
 // ─── Cursor context ────────────────────────────────────────────────────────
@@ -250,27 +249,9 @@ export default function Root() {
   const { pathname } = useLocation()
   const isCaseStudy = pathname.startsWith('/work/')
 
-  // Client-side password gate for all case study pages. Once unlocked, the
-  // state persists for the browser session so navigating between case studies
-  // does not re-prompt.
-  const [unlocked, setUnlocked] = useState(() => {
-    if (typeof window === 'undefined') return false
-    return window.sessionStorage.getItem('caseStudiesUnlocked') === 'true'
-  })
-  const unlock = () => {
-    // Blur the password field first so iOS Safari dismisses the on-screen
-    // keyboard and releases any scroll/visual-viewport offset it applied to
-    // keep the input visible — otherwise the unlocked page inherits that
-    // offset and does not start at the top.
-    ;(document.activeElement as HTMLElement | null)?.blur?.()
-    window.sessionStorage.setItem('caseStudiesUnlocked', 'true')
-    setUnlocked(true)
-  }
-  const locked = isCaseStudy && !unlocked
-
   return (
     <CursorContext.Provider value={cursorCtx.current}>
-      <ScrollToTop locked={locked} />
+      <ScrollToTop locked={false} />
       <AnimatePresence>{!loaded && <Loader onDone={() => setLoaded(true)} />}</AnimatePresence>
 
       <motion.div
@@ -284,9 +265,7 @@ export default function Root() {
 
         {!isCaseStudy && <NavBar />}
 
-        {locked
-          ? <CaseStudyLock onUnlock={unlock} />
-          : <Outlet context={{ loaded, hoverOn, hoverOff }} />}
+        <Outlet context={{ loaded, hoverOn, hoverOff }} />
       </motion.div>
     </CursorContext.Provider>
   )
